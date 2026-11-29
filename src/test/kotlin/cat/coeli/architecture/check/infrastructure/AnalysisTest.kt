@@ -15,8 +15,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Analyzes a made-up repository whose classes are the fixtures under `com.example.sample`, `.app`
- * and `.elsewhere` of this test source set, copied to where Gradle would have compiled them.
+ * Analyzes a made-up repository whose classes are the fixtures under `com.example.sample`, `.app`,
+ * `.elsewhere` and `.repository` (the root module's) of this test source set, copied to where
+ * Gradle would have compiled them.
  */
 class AnalysisTest {
     private val root = createTempDirectory("architecture-check").toFile()
@@ -30,6 +31,7 @@ class AnalysisTest {
         compiled("com/example/app/infrastructure", "apps/app", SourceSet.Main)
         compiled("com/example/app/domain", "apps/app", SourceSet.Main)
         compiled("com/example/app/tests", "apps/app", SourceSet.Test)
+        compiled("com/example/repository/domain", ".", SourceSet.Main)
         file("build.gradle.kts", "plugins { base }")
         file(
             "modules/sample/build.gradle.kts",
@@ -197,6 +199,25 @@ class AnalysisTest {
                 listOf("Formatter", "Decorator", "Wrapper").any { implemented ->
                     finding.startsWith("com.example.sample.domain.$implemented.")
                 }
+            },
+        )
+    }
+
+    // A value class as a type argument renames the override in the bytecode (`find-…(String)`),
+    // which still overrides `find(Object)`.
+    @Test
+    fun overridingWithAValueClassForATypeParameterIsAnOverride() {
+        assertEquals(
+            emptyList(),
+            (found(FindingKind.MembersTooVisible) + found(FindingKind.UnusedMembers)).filter {
+                finding ->
+                listOf(
+                        "com.example.sample.domain.Finder.",
+                        "com.example.sample.domain.Keyed.",
+                        "com.example.repository.domain.KeyFinder.find",
+                        "com.example.repository.domain.Item.key",
+                    )
+                    .any { finding.startsWith(it) }
             },
         )
     }
