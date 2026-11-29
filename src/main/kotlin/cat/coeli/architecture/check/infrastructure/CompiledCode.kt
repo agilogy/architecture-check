@@ -108,30 +108,32 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
      */
     override fun memberUses(): MemberUses {
         val metadata = placements.keys.associateWith { it.kotlinMetadata() }
-        val declarations =
-            placements
-                .filterValues { it.sourceSet != SourceSet.Test }
-                .flatMap { (javaClass, placement) ->
-                    Declarations(
-                            owner = javaClass,
-                            placement = placement,
-                            metadata = metadata,
-                            sourcePath = sourcePaths[javaClass],
-                        )
-                        .all()
-                }
+        val judged = placements.filterValues { it.sourceSet != SourceSet.Test }
+        val declarations = judged.flatMap { (javaClass, placement) ->
+            Declarations(
+                    owner = javaClass,
+                    placement = placement,
+                    metadata = metadata,
+                    sourcePath = sourcePaths[javaClass],
+                )
+                .all()
+        }
         val byHandle =
             declarations
                 .flatMap { declaration -> declaration.handles.map { it to declaration.member } }
                 .toMap()
+        val classesByName = placements.keys.associateBy { it.name }
+        val overriders =
+            declarations.map { it.member to it.overridden() } +
+                judged.flatMap { (javaClass, placement) ->
+                    lambdaOverridersOf(javaClass, placement, classesByName)
+                }
         return MemberUses(
-            members = declarations.map { it.member },
+            members = overriders.map { (member, _) -> member },
             uses = declarations.flatMap { usesOf(it) },
             overridings =
-                declarations.flatMap { declaration ->
-                    declaration.overridden().map {
-                        Overriding(overrider = declaration.member, overridden = byHandle[it])
-                    }
+                overriders.flatMap { (member, overridden) ->
+                    overridden.map { Overriding(overrider = member, overridden = byHandle[it]) }
                 },
         )
     }
@@ -192,18 +194,21 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
 
     /**
      * The class file a declaration is in, the visibility of its class narrowed by the classes
-     * around ([classVisibility]), which classes `private` lets use it ([reachesPrivately]) and its
-     * source file from the repository root ([sourcePath]), when it is where the package convention
-     * puts it.
+     * around ([classVisibility]), `null` for a local class, which classes `private` lets use it
+     * ([reachesPrivately]) and its source file from the repository root ([sourcePath]), when it is
+     * where the package convention puts it.
      */
     private class DeclarationSite(
         private val owner: JavaClass,
         private val placement: Placement,
-        private val classVisibility: Visibility,
+        private val classVisibility: Visibility?,
         private val sourcePath: String?,
         val reachesPrivately: (JavaClass) -> Boolean,
     ) {
-        /** `protected` and local members are not judged. */
+        /**
+         * `protected` and local members are not judged, nor are those of a local class, although
+         * what they override counts.
+         */
         fun declaration(
             identity: String,
             visibility: KmVisibility,
@@ -218,9 +223,13 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
                             identity = identity,
                             owner = owner.name,
                             placement = placement,
-                            visibility = minOf(a = memberVisibility, b = classVisibility),
+                            visibility =
+                                minOf(
+                                    a = memberVisibility,
+                                    b = classVisibility ?: Visibility.Private,
+                                ),
                             isFinal = isFinal,
-                            isExempt = isExempt,
+                            isExempt = isExempt || classVisibility == null,
                             source = sourceLineOf(handles),
                         ),
                     site = this,
@@ -275,13 +284,12 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
 
         // An annotation has nothing to narrow, and what the serialization plugin generates is used
         // by reflection.
-        private fun ofClass(kmClass: KmClass): List<Declaration> {
-            val visibility = effectiveVisibility()
-            val isSkipped =
+        private fun ofClass(kmClass: KmClass): List<Declaration> =
+            if (
                 kmClass.kind == ClassKind.ANNOTATION_CLASS ||
                     kmClass.kind == ClassKind.ENUM_ENTRY ||
                     owner.name.endsWith("\$\$serializer")
-            return if (visibility == null || isSkipped) {
+            ) {
                 emptyList()
             } else {
                 val enclosing = owner.enclosingClass.orElse(null)
@@ -295,7 +303,7 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
                     DeclarationSite(
                         owner = owner,
                         placement = placement,
-                        classVisibility = visibility,
+                        classVisibility = effectiveVisibility(),
                         sourcePath = sourcePath,
                         reachesPrivately = { origin ->
                             generateSequence(origin) { it.enclosingClass.orElse(null) }
@@ -309,7 +317,6 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
                     fieldOwners = listOfNotNull(owner, enclosing),
                 ) + constructorsOf(kmClass, site)
             }
-        }
 
         // The narrowest of the class's visibility and those around it; `null` for a local class or
         // one Kotlin didn't make.
@@ -557,21 +564,63 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
         private fun Declaration.overridden(): List<JavaMethod> =
             handles.filterIsInstance<JavaMethod>().flatMap { it.overridden() }
 
-        // By name and number of parameters, as generics erase differently on each side: a false
-        // match only spares a member.
         private fun JavaMethod.overridden(): List<JavaMethod> =
             if (JavaModifier.STATIC in modifiers || JavaModifier.PRIVATE in modifiers) {
                 emptyList()
             } else {
-                (owner.allRawSuperclasses + owner.allRawInterfaces).flatMap { supertype ->
-                    supertype.methods.filter { candidate ->
-                        candidate.name == name &&
-                            candidate.rawParameterTypes.size == rawParameterTypes.size &&
-                            JavaModifier.PRIVATE !in candidate.modifiers &&
-                            JavaModifier.STATIC !in candidate.modifiers
+                (owner.allRawSuperclasses + owner.allRawInterfaces).overridable(
+                    name = name,
+                    parameterCount = rawParameterTypes.size,
+                )
+            }
+
+        // By name and number of parameters, as generics erase differently on each side: a false
+        // match only spares a member.
+        private fun Iterable<JavaClass>.overridable(
+            name: String,
+            parameterCount: Int,
+        ): List<JavaMethod> = flatMap { type ->
+            type.methods.filter { candidate ->
+                candidate.name == name &&
+                    candidate.rawParameterTypes.size == parameterCount &&
+                    JavaModifier.PRIVATE !in candidate.modifiers &&
+                    JavaModifier.STATIC !in candidate.modifiers
+            }
+        }
+
+        // A lambda stands for a member of the class it is written in that overrides what it
+        // implements: not judged, but it counts for what it overrides.
+        private fun lambdaOverridersOf(
+            javaClass: JavaClass,
+            placement: Placement,
+            classesByName: Map<String, JavaClass>,
+        ): List<Pair<Member, List<JavaMethod>>> =
+            javaClass
+                .classFile()
+                ?.let { samConversionsOf(it) }
+                .orEmpty()
+                .mapNotNull { conversion ->
+                    classesByName[conversion.interfaceName]?.let { implemented ->
+                        Member(
+                            identity =
+                                "${javaClass.name} lambda of " +
+                                    "${conversion.interfaceName}.${conversion.method}",
+                            owner = javaClass.name,
+                            placement = placement,
+                            visibility = Visibility.Private,
+                            isFinal = true,
+                            isExempt = true,
+                            source = null,
+                        ) to
+                            (listOf(implemented) + implemented.allRawInterfaces).overridable(
+                                name = conversion.method,
+                                parameterCount = conversion.parameterCount,
+                            )
                     }
                 }
-            }
+
+        private fun JavaClass.classFile(): ByteArray? =
+            source.orElse(null)?.uri?.takeIf { it.scheme == "file" }?.let { File(it).readBytes() }
 
         // What a call leaving out an argument with a default value calls instead.
         private fun JavaClass.defaultsOf(signature: JvmMethodSignature?): List<JavaMethod> =

@@ -55,6 +55,7 @@ tasks.named("check") {
 
 dependencies {
     implementation(libs.archunit)
+    implementation(libs.asm.tree)
     implementation(libs.kotlin.metadata.jvm)
     implementation(libs.kotlinx.serialization.json)
 

@@ -189,6 +189,18 @@ class AnalysisTest {
     }
 
     @Test
+    fun implementingAMemberFromAnotherModuleIsAUseFromThere() {
+        assertEquals(
+            emptyList(),
+            (found(FindingKind.MembersTooVisible) + found(FindingKind.UnusedMembers)).filter {
+                it.startsWith("com.example.sample.domain.Formatter.") ||
+                    it.startsWith("com.example.sample.domain.Decorator.") ||
+                    it.startsWith("com.example.sample.domain.Wrapper.")
+            },
+        )
+    }
+
+    @Test
     fun dependenciesAreDeclaredWithoutStrings() {
         assertEquals(
             listOf("implementation com.example:library", "project :app"),
