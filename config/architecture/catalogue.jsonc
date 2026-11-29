@@ -12,6 +12,7 @@
         "kotlinx.serialization": "Infrastructure",
         "com.tngtech.archunit": "Infrastructure",
         "org.gradle": "Infrastructure",
+        "org.objectweb.asm": "Infrastructure",
         "org.jetbrains.annotations": "Helper"
     },
     // Gradle and the builds applying the plugin use them.
