@@ -1,6 +1,6 @@
-package cat.coeli.architecturecheck.infrastructure
+package cat.coeli.architecture.check.infrastructure
 
-import cat.coeli.architecturecheck.domain.Layer
+import cat.coeli.architecture.check.domain.Layer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /**
  * A class compiled from one of the modules' source sets. Nested, local and anonymous classes,

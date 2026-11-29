@@ -1,9 +1,9 @@
-package cat.coeli.architecturecheck.infrastructure
+package cat.coeli.architecture.check.infrastructure
 
-import cat.coeli.architecturecheck.domain.ExcludedPackages
-import cat.coeli.architecturecheck.domain.Module
-import cat.coeli.architecturecheck.domain.Report
-import cat.coeli.architecturecheck.domain.analyze
+import cat.coeli.architecture.check.domain.ExcludedPackages
+import cat.coeli.architecture.check.domain.Module
+import cat.coeli.architecture.check.domain.Report
+import cat.coeli.architecture.check.domain.analyze
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection

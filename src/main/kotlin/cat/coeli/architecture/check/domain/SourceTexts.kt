@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /** In `cat.coeli.alerts`, `modules/test-utils` hangs from `cat.coeli.alerts.test.utils`. */
 internal fun rootPackageOf(ownPackage: String, moduleName: String): String =

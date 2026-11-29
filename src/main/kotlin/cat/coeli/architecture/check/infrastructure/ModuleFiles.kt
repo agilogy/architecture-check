@@ -1,7 +1,7 @@
-package cat.coeli.architecturecheck.infrastructure
+package cat.coeli.architecture.check.infrastructure
 
-import cat.coeli.architecturecheck.domain.Module
-import cat.coeli.architecturecheck.domain.SourceSet
+import cat.coeli.architecture.check.domain.Module
+import cat.coeli.architecture.check.domain.SourceSet
 import java.io.File
 
 /** Where the files of [module] are: its project [directory]. */

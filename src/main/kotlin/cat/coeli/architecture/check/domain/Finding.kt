@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 internal const val CATALOGUE_FILE = "config/architecture/catalogue.jsonc"
 

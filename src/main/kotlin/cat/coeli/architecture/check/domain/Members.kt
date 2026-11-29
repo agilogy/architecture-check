@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /**
  * A function, property or constructor of `src/main` or `src/testFixtures`, as Kotlin declares it.

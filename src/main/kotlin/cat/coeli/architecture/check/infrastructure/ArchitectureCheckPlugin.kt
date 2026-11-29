@@ -1,6 +1,6 @@
-package cat.coeli.architecturecheck.infrastructure
+package cat.coeli.architecture.check.infrastructure
 
-import cat.coeli.architecturecheck.domain.CATALOGUE_FILE
+import cat.coeli.architecture.check.domain.CATALOGUE_FILE
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePlugin

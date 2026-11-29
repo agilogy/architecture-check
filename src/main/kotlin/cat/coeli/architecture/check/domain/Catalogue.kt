@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /**
  * What the check can't tell from the code. [ownPackage] is the one every module's root package

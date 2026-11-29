@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /** The source sets whose classes are read; [Test]'s only for what they use of the others. */
 enum class SourceSet(internal val directoryName: String) {

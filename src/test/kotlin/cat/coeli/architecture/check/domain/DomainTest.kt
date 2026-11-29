@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
