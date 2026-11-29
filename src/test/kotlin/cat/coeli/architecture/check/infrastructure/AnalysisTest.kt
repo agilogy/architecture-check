@@ -193,9 +193,10 @@ class AnalysisTest {
         assertEquals(
             emptyList(),
             (found(FindingKind.MembersTooVisible) + found(FindingKind.UnusedMembers)).filter {
-                it.startsWith("com.example.sample.domain.Formatter.") ||
-                    it.startsWith("com.example.sample.domain.Decorator.") ||
-                    it.startsWith("com.example.sample.domain.Wrapper.")
+                finding ->
+                listOf("Formatter", "Decorator", "Wrapper").any { implemented ->
+                    finding.startsWith("com.example.sample.domain.$implemented.")
+                }
             },
         )
     }
