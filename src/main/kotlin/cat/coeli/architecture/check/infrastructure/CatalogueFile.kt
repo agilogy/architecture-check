@@ -1,7 +1,7 @@
-package cat.coeli.architecturecheck.infrastructure
+package cat.coeli.architecture.check.infrastructure
 
-import cat.coeli.architecturecheck.domain.Catalogue
-import cat.coeli.architecturecheck.domain.Layer
+import cat.coeli.architecture.check.domain.Catalogue
+import cat.coeli.architecture.check.domain.Layer
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

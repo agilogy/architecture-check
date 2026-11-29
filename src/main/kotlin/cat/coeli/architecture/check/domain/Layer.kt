@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /**
  * From the most abstract to the most concrete. Code may depend on its own layer and on the layers

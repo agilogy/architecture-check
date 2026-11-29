@@ -1,5 +1,5 @@
 {
-    // Every module's root package hangs from it: cat.coeli.architecturecheck for this one.
+    // Every module's root package hangs from it: cat.coeli.architecture.check for this one.
     "ownPackage": "cat.coeli",
     // The layer each library plays for the code that uses it; the most precise entry wins.
     "libraries": {
@@ -16,8 +16,8 @@
     },
     // Gradle and the builds applying the plugin use them.
     "externalApi": [
-        "cat.coeli.architecturecheck.infrastructure.ArchitectureCheckPlugin",
-        "cat.coeli.architecturecheck.infrastructure.ArchitectureCheckTask",
-        "cat.coeli.architecturecheck.infrastructure.ArchitectureCheckExtension"
+        "cat.coeli.architecture.check.infrastructure.ArchitectureCheckPlugin",
+        "cat.coeli.architecture.check.infrastructure.ArchitectureCheckTask",
+        "cat.coeli.architecture.check.infrastructure.ArchitectureCheckExtension"
     ]
 }

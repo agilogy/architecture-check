@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /**
  * The visibilities a member is narrowed to, from the narrowest. `protected` members are not judged.

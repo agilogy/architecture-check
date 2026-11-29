@@ -74,7 +74,7 @@ gradlePlugin {
         create("architectureCheck") {
             id = "cat.coeli.architecture-check"
             implementationClass =
-                "cat.coeli.architecturecheck.infrastructure.ArchitectureCheckPlugin"
+                "cat.coeli.architecture.check.infrastructure.ArchitectureCheckPlugin"
         }
     }
 }

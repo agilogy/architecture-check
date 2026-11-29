@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /**
  * Packages, each with its subpackages, whose classes the check doesn't see: they get no findings,

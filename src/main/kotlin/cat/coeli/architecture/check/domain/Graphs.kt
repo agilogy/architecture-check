@@ -1,4 +1,4 @@
-package cat.coeli.architecturecheck.domain
+package cat.coeli.architecture.check.domain
 
 /**
  * The groups of two or more nodes that all reach each other, each sorted, in a stable order: every

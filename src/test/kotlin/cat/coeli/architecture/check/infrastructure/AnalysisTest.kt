@@ -1,13 +1,13 @@
-package cat.coeli.architecturecheck.infrastructure
+package cat.coeli.architecture.check.infrastructure
 
-import cat.coeli.architecturecheck.domain.Catalogue
-import cat.coeli.architecturecheck.domain.ExcludedPackages
-import cat.coeli.architecturecheck.domain.Finding
-import cat.coeli.architecturecheck.domain.FindingKind
-import cat.coeli.architecturecheck.domain.Layer
-import cat.coeli.architecturecheck.domain.Module
-import cat.coeli.architecturecheck.domain.SourceSet
-import cat.coeli.architecturecheck.domain.analyze
+import cat.coeli.architecture.check.domain.Catalogue
+import cat.coeli.architecture.check.domain.ExcludedPackages
+import cat.coeli.architecture.check.domain.Finding
+import cat.coeli.architecture.check.domain.FindingKind
+import cat.coeli.architecture.check.domain.Layer
+import cat.coeli.architecture.check.domain.Module
+import cat.coeli.architecture.check.domain.SourceSet
+import cat.coeli.architecture.check.domain.analyze
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
