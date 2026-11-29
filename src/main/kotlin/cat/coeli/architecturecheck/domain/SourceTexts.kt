@@ -1,8 +1,8 @@
 package cat.coeli.architecturecheck.domain
 
-/** In `cat.coeli.alerts`, `modules/test-utils` hangs from `cat.coeli.alerts.testutils`. */
+/** In `cat.coeli.alerts`, `modules/test-utils` hangs from `cat.coeli.alerts.test.utils`. */
 internal fun rootPackageOf(ownPackage: String, moduleName: String): String =
-    "$ownPackage." + moduleName.replace(oldValue = "-", newValue = "")
+    "$ownPackage." + moduleName.replace(oldChar = '-', newChar = '.')
 
 /** Each branch that leaves the module's root package, cut at the segment where it leaves it. */
 internal fun packagesOutsideRootOf(

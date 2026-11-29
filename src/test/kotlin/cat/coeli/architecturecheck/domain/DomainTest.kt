@@ -198,10 +198,30 @@ class VisibilityTest {
 
 class SourceTextsTest {
     @Test
-    fun aModulesRootPackageIsItsNameWithoutDashes() {
+    fun aModulesRootPackageIsItsNameWithItsDashesAsDots() {
         assertEquals(
-            "com.example.testutils",
-            rootPackageOf("com.example", "test-utils"),
+            "com.example.schema.infrastructure.http",
+            rootPackageOf("com.example", "schema-infrastructure-http"),
+        )
+    }
+
+    @Test
+    fun aDashedModulesPackagesAreCheckedAgainstItsNestedRoot() {
+        val outside =
+            packagesOutsideRootOf(
+                "com.example",
+                "schema-domain",
+                setOf(
+                    "com.example.schema.domain",
+                    "com.example.schema.domain.alerts",
+                    "com.example.schema.infrastructure",
+                    "com.example.schemadomain",
+                ),
+            )
+
+        assertEquals(
+            listOf("com.example.schema.infrastructure", "com.example.schemadomain"),
+            outside,
         )
     }
 
