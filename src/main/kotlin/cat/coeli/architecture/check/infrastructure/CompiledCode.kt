@@ -575,13 +575,14 @@ internal class CompiledCode(private val modules: List<ModuleFiles>) : CodeProvid
             }
 
         // By name and number of parameters, as generics erase differently on each side: a false
-        // match only spares a member.
+        // match only spares a member. A value class in a signature makes Kotlin append `-` and a
+        // hash to the name, on one side only when the other has a type parameter there.
         private fun Iterable<JavaClass>.overridable(
             name: String,
             parameterCount: Int,
         ): List<JavaMethod> = flatMap { type ->
             type.methods.filter { candidate ->
-                candidate.name == name &&
+                candidate.name.substringBefore('-') == name.substringBefore('-') &&
                     candidate.rawParameterTypes.size == parameterCount &&
                     JavaModifier.PRIVATE !in candidate.modifiers &&
                     JavaModifier.STATIC !in candidate.modifiers
