@@ -12,14 +12,23 @@ class LayerTest {
         val layers =
             listOf(
                     "a.domain.alerts",
+                    "a.json.protocol",
                     "a.infrastructure.postgres",
                     "a.domain.infrastructure",
+                    "a.protocol.domain",
                     "a.utils",
                 )
                 .map { layerOf(it) }
 
         assertEquals(
-            listOf(Layer.Domain, Layer.Infrastructure, Layer.Infrastructure, Layer.Helper),
+            listOf(
+                Layer.Domain,
+                Layer.Protocol,
+                Layer.Infrastructure,
+                Layer.Infrastructure,
+                Layer.Domain,
+                Layer.Helper,
+            ),
             layers,
         )
     }
@@ -35,6 +44,7 @@ class LayerTest {
             mapOf(
                 Layer.Helper to listOf(Layer.Helper),
                 Layer.Domain to listOf(Layer.Helper, Layer.Domain),
+                Layer.Protocol to listOf(Layer.Helper, Layer.Domain, Layer.Protocol),
                 Layer.Infrastructure to Layer.entries,
             ),
             allowed,
@@ -42,9 +52,12 @@ class LayerTest {
     }
 
     @Test
-    fun onlyInfrastructureThatNeedsNothingOfItIsPlacedTooLow() {
+    fun onlyProtocolOrInfrastructureThatNeedsNothingOfItIsPlacedTooLow() {
         assertTrue(isPlacedTooLow(Layer.Infrastructure, Layer.Domain))
+        assertTrue(isPlacedTooLow(Layer.Infrastructure, Layer.Protocol))
+        assertTrue(isPlacedTooLow(Layer.Protocol, Layer.Domain))
         assertFalse(isPlacedTooLow(Layer.Infrastructure, Layer.Infrastructure))
+        assertFalse(isPlacedTooLow(Layer.Protocol, Layer.Protocol))
         assertFalse(isPlacedTooLow(Layer.Domain, Layer.Helper))
     }
 }

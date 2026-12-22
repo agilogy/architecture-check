@@ -138,16 +138,17 @@ internal class ClassAnalysis(
         production
             .distinctBy { it.sourceFile }
             .mapNotNull { compiled ->
+                val declared = layerOf(compiled.packageName)
                 Finding(
                         kind = FindingKind.ClassesPlacedTooLow,
                         module = compiled.placement.module,
                         subject = compiled.sourceFile,
-                        detail = "needs nothing of ${Layer.Infrastructure}",
+                        detail = "needs nothing of $declared",
                         source = sourceLineOf(compiled, 1),
                     )
                     .takeIf {
                         isPlacedTooLow(
-                            declared = layerOf(compiled.packageName),
+                            declared = declared,
                             needed = neededLayersByFile.getValue(compiled.sourceFile),
                         )
                     }
