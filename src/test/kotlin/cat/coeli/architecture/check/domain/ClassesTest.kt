@@ -47,6 +47,7 @@ class ClassesTest {
                                 "java" to Layer.Helper,
                                 "java.io" to Layer.Infrastructure,
                                 "kotlin" to Layer.Helper,
+                                "kotlinx.serialization" to Layer.Protocol,
                             ),
                     ),
                 excluded = ExcludedPackages(setOf("com.example.fixtures")),
@@ -168,6 +169,50 @@ class ClassesTest {
                 ),
             ),
             findings.filter { it.kind == FindingKind.ClassesPlacedTooLow },
+        )
+    }
+
+    @Test
+    fun aProtocolFileIsPlacedTooLowWhenNoneOfItsClassesNeedsProtocol() {
+        assertEquals(
+            listOf("com/example/sample/json/protocol/Pure.kt needs nothing of Protocol"),
+            found(
+                FindingKind.ClassesPlacedTooLow,
+                compiled(
+                    "com.example.sample.json.protocol.Pure",
+                    reaches = listOf(reach("kotlin.String")),
+                ),
+                compiled(
+                    "com.example.sample.json.protocol.Mapping",
+                    reaches = listOf(reach("kotlinx.serialization.json.JsonElement")),
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun domainMayNotReachProtocolNorProtocolInfrastructure() {
+        assertEquals(
+            listOf(
+                "com.example.sample.domain.Report → com.example.sample.json.protocol " +
+                    "Domain → Protocol: com.example.sample.json.protocol.Mapping",
+                "com.example.sample.json.protocol.Mapping → java.io Protocol → Infrastructure: java.io.File",
+            ),
+            found(
+                FindingKind.ForbiddenDependencies,
+                compiled(
+                    "com.example.sample.domain.Report",
+                    reaches = listOf(reach("com.example.sample.json.protocol.Mapping")),
+                ),
+                compiled(
+                    "com.example.sample.json.protocol.Mapping",
+                    reaches =
+                        listOf(
+                            reach("kotlinx.serialization.json.JsonElement"),
+                            reach("java.io.File", line = 2),
+                        ),
+                ),
+            ),
         )
     }
 

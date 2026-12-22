@@ -6,16 +6,17 @@ build and fails `check` on any finding: there is no baseline, every finding is t
 It finds:
 
 - dependencies the layering forbids, and libraries without a layer
-- `infrastructure` files that need nothing of infrastructure, and package cycles
+- `protocol` and `infrastructure` files that need nothing of their layer, and package cycles
 - packages outside their module's root package
 - members more visible than their uses need, and members nobody uses
 - dependencies declared with strings in build scripts, and `@Suppress` the catalogue doesn't allow
 
 ## Conventions
 
-- **Layers**, from abstract to concrete: Helper → Domain → Infrastructure. Code may depend on its own layer and
-  on the layers above it. A package's layer is its deepest `domain` or `infrastructure` segment
-  (`x.domain.alerts` is Domain, `x.infrastructure.postgres` Infrastructure); any other package is Helper.
+- **Layers**, from abstract to concrete: Helper → Domain → Protocol → Infrastructure. Protocol maps domain types to
+  the shapes they travel in (JSON, Avro, GraphQL). Code may depend on its own layer and on the layers above it. A
+  package's layer is its deepest `domain`, `protocol` or `infrastructure` segment (`x.domain.alerts` is Domain,
+  `x.json.protocol` Protocol, `x.infrastructure.postgres` Infrastructure); any other package is Helper.
 - **Modules** are the build's projects with the Kotlin JVM plugin, the root one included. A module's root
   package is the catalogue's `ownPackage` followed by its Gradle name with its dashes as dots: in
   `cat.coeli.alerts`, the project `test-utils` hangs from `cat.coeli.alerts.test.utils`.

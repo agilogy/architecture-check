@@ -26,15 +26,16 @@ internal enum class FindingKind(val title: String, val explanation: String) {
     ),
     ForbiddenDependencies(
         "Dependencies the layering forbids",
-        "A class reaching code of a layer below its own, ours or a library's, shown with the layer of each. Domain " +
-            "knows nothing of infrastructure, and a helper knows neither. Move the class to the package of the layer " +
-            "it needs, or invert the dependency: an interface in the higher layer, its implementation in the lower " +
-            "one, injected by the caller.",
+        "A class reaching code of a layer below its own, ours or a library's, shown with the layer of each. A " +
+            "protocol knows nothing of infrastructure, domain knows neither, and a helper knows none of them. Move " +
+            "the class to the package of the layer it needs, or invert the dependency: an interface in the higher " +
+            "layer, its implementation in the lower one, injected by the caller.",
     ),
     ClassesPlacedTooLow(
         "Classes placed lower than they need",
-        "A class in an `infrastructure` package that reaches nothing of infrastructure, directly or through other " +
-            "classes of ours. Move it to the `domain` package of its module.",
+        "A class in a `protocol` or `infrastructure` package that reaches nothing of its layer, directly or " +
+            "through other classes of ours. Move it to the package of the layer it needs, the `domain` one if it " +
+            "needs neither.",
     ),
     LibrariesWithoutRole(
         "Libraries without a layer",
